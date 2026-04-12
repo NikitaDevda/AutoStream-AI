@@ -1,0 +1,77 @@
+{
+  "product_name": "AutoStream",
+  "tagline": "AI-Powered Automated Video Editing for Content Creators",
+  "pricing": {
+    "basic": {
+      "name": "Basic Plan",
+      "price": "$29/month",
+      "price_value": 29,
+      "videos_per_month": 10,
+      "resolution": "720p",
+      "features": [
+        "10 videos per month",
+        "720p resolution export",
+        "Basic auto-cut editing",
+        "Background music library (50 tracks)",
+        "Email support"
+      ]
+    },
+    "pro": {
+      "name": "Pro Plan",
+      "price": "$79/month",
+      "price_value": 79,
+      "videos_per_month": "Unlimited",
+      "resolution": "4K",
+      "features": [
+        "Unlimited videos per month",
+        "4K resolution export",
+        "Advanced AI editing",
+        "AI-generated captions & subtitles",
+        "Full music library (500+ tracks)",
+        "Custom branding & watermarks",
+        "Priority rendering",
+        "24/7 dedicated support"
+      ]
+    }
+  },
+  "policies": {
+    "refund": {
+      "title": "Refund Policy",
+      "detail": "No refunds after 7 days of purchase. You may request a full refund within the first 7 days if unsatisfied."
+    },
+    "support": {
+      "title": "Customer Support",
+      "detail": "24/7 support is available exclusively on the Pro plan. Basic plan users receive email support with 24-48 hour response time."
+    },
+    "trial": {
+      "title": "Free Trial",
+      "detail": "AutoStream offers a 7-day free trial on the Pro plan. No credit card required."
+    },
+    "cancellation": {
+      "title": "Cancellation Policy",
+      "detail": "You can cancel your subscription anytime. Your access continues until the end of the billing period."
+    }
+  },
+  "faqs": [
+    {
+      "question": "What platforms does AutoStream support?",
+      "answer": "AutoStream supports YouTube, Instagram, TikTok, Twitter/X, Facebook, and LinkedIn video formats."
+    },
+    {
+      "question": "Can I upgrade or downgrade my plan?",
+      "answer": "Yes, you can upgrade or downgrade anytime from your account settings. Changes take effect in the next billing cycle."
+    },
+    {
+      "question": "What video formats are supported?",
+      "answer": "AutoStream supports MP4, MOV, AVI, MKV input formats and exports in MP4 and MOV."
+    },
+    {
+      "question": "Is there a free trial?",
+      "answer": "Yes! AutoStream offers a 7-day free trial on the Pro plan with no credit card required."
+    },
+    {
+      "question": "How does AI captioning work?",
+      "answer": "AutoStream's AI automatically transcribes your video audio and generates accurate subtitles in 30+ languages, available on the Pro plan."
+    }
+  ]
+}
