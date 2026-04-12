@@ -1,176 +1,24 @@
-# """
-# rag.py - RAG (Retrieval-Augmented Generation) Pipeline
-# Loads the local knowledge base and retrieves relevant context
-# based on the user's query using keyword matching + scoring.
-# """
-
-# import json
-# import os
-# from typing import Optional
-
-# # ── Load knowledge base once at import time ──────────────────────────────────
-# KB_PATH = os.path.join(os.path.dirname(__file__), "knowledge_base.json")
-
-# with open(KB_PATH, "r") as f:
-#     KNOWLEDGE_BASE = json.load(f)
-
-
-# # ── Helpers ───────────────────────────────────────────────────────────────────
-
-# def _format_pricing() -> str:
-#     """Return a nicely formatted pricing string from the knowledge base."""
-#     pricing = KNOWLEDGE_BASE["pricing"]
-#     basic = pricing["basic"]
-#     pro = pricing["pro"]
-
-#     basic_features = "\n    ".join(f"• {feat}" for feat in basic["features"])
-#     pro_features = "\n    ".join(f"• {feat}" for feat in pro["features"])
-
-#     return (
-#         f"AutoStream Pricing Plans:\n\n"
-#         f"📦 {basic['name']} — {basic['price']}\n"
-#         f"    {basic_features}\n\n"
-#         f"🚀 {pro['name']} — {pro['price']}\n"
-#         f"    {pro_features}"
-#     )
-
-
-# def _format_policies() -> str:
-#     """Return all company policies as a readable string."""
-#     policies = KNOWLEDGE_BASE["policies"]
-#     lines = ["AutoStream Policies:\n"]
-#     for key, val in policies.items():
-#         lines.append(f"📌 {val['title']}: {val['detail']}")
-#     return "\n".join(lines)
-
-
-# def _format_faqs(query: str) -> str:
-#     """Return FAQs relevant to the query."""
-#     faqs = KNOWLEDGE_BASE["faqs"]
-#     query_lower = query.lower()
-#     relevant = []
-
-#     for faq in faqs:
-#         if any(word in faq["question"].lower() or word in faq["answer"].lower()
-#                for word in query_lower.split()):
-#             relevant.append(f"Q: {faq['question']}\nA: {faq['answer']}")
-
-#     return "\n\n".join(relevant) if relevant else ""
-
-
-# # ── Main retrieval function ───────────────────────────────────────────────────
-
-# def retrieve_context(query: str) -> str:
-#     """
-#     Given a user query, retrieve the most relevant context
-#     from the local knowledge base.
-
-#     Returns a string to be injected into the LLM prompt.
-#     """
-#     query_lower = query.lower()
-#     context_parts = []
-
-#     # Keywords for each section
-#     pricing_keywords  = ["price", "pricing", "cost", "plan", "basic", "pro",
-#                          "how much", "cheap", "expensive", "subscription", "per month",
-#                          "pay", "afford", "rupee", "dollar", "$", "fee", "charge"]
-
-#     policy_keywords   = ["refund", "cancel", "support", "trial", "policy",
-#                          "return", "money back", "help", "contact", "7 day",
-#                          "customer", "upgrade", "downgrade"]
-
-#     feature_keywords  = ["feature", "caption", "4k", "720p", "resolution",
-#                          "unlimited", "video", "edit", "ai", "music",
-#                          "watermark", "brand", "subtitle", "language",
-#                          "platform", "youtube", "instagram", "tiktok",
-#                          "format", "mp4", "export"]
-
-#     # Score each section
-#     if any(kw in query_lower for kw in pricing_keywords):
-#         context_parts.append(_format_pricing())
-
-#     if any(kw in query_lower for kw in policy_keywords):
-#         context_parts.append(_format_policies())
-
-#     if any(kw in query_lower for kw in feature_keywords):
-#         # Add features from both plans
-#         pricing = KNOWLEDGE_BASE["pricing"]
-#         feat_text = (
-#             "AutoStream Features:\n\n"
-#             "Basic Plan Features:\n" +
-#             "\n".join(f"• {f}" for f in pricing["basic"]["features"]) +
-#             "\n\nPro Plan Features:\n" +
-#             "\n".join(f"• {f}" for f in pricing["pro"]["features"])
-#         )
-#         context_parts.append(feat_text)
-
-#     # Always check FAQs for relevant info
-#     faq_text = _format_faqs(query)
-#     if faq_text:
-#         context_parts.append("Related FAQs:\n" + faq_text)
-
-#     # Fallback: return full knowledge base summary
-#     if not context_parts:
-#         context_parts.append(_format_pricing())
-#         context_parts.append(_format_policies())
-
-#     return "\n\n---\n\n".join(context_parts)
-
-
-# def get_full_kb_summary() -> str:
-#     """Return a full summary of the product for initial context."""
-#     kb = KNOWLEDGE_BASE
-#     return (
-#         f"Product: {kb['product_name']} — {kb['tagline']}\n\n"
-#         + _format_pricing()
-#         + "\n\n"
-#         + _format_policies()
-#     )
-
-
-
-
-
-
-
-
-
-
-"""
-rag.py  —  Semantic RAG Pipeline (ChromaDB + Sentence-Transformers)
-============================================================
-Purana approach: Keyword matching  ❌  ("pricing" keyword dhundho)
-Naya approach  : Vector embeddings ✅  ("cost" ya "kitna" bhi kaam karega)
-
-Install:
-    pip install chromadb sentence-transformers
-"""
-
 import json
 import os
-
 import chromadb
 from chromadb.utils import embedding_functions
 
-# ── Knowledge Base Load ───────────────────────────────────────────────────────
+# Knowledge Base Load
 KB_PATH = os.path.join(os.path.dirname(__file__), "knowledge_base.json")
 with open(KB_PATH, "r") as f:
     KNOWLEDGE_BASE = json.load(f)
 
-# ── ChromaDB Setup ────────────────────────────────────────────────────────────
-# all-MiniLM-L6-v2: Lightweight model, no GPU needed, ~80MB download (ek baar)
+# ChromaDB Setup
 _embed_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
     model_name="all-MiniLM-L6-v2"
 )
-_client     = chromadb.Client()  # In-memory client (production mein PersistentClient use karo)
+_client     = chromadb.Client()  
 _collection = _client.get_or_create_collection(
     name="autostream_kb",
     embedding_function=_embed_fn,
-    metadata={"hnsw:space": "cosine"},  # Cosine similarity
-)
+    metadata={"hnsw:space": "cosine"}, 
 
 
-# ── Chunks banana: KB → meaningful text blocks ────────────────────────────────
 def _build_chunks() -> list[dict]:
     """
     Knowledge base ke har section ko semantic chunks mein todna.
@@ -181,7 +29,6 @@ def _build_chunks() -> list[dict]:
     pro    = kb["pricing"]["pro"]
     chunks = []
 
-    # Pricing — basic
     chunks.append({
         "id"  : "pricing_basic",
         "text": (
@@ -192,7 +39,6 @@ def _build_chunks() -> list[dict]:
         "section": "pricing",
     })
 
-    # Pricing — pro
     chunks.append({
         "id"  : "pricing_pro",
         "text": (
@@ -203,7 +49,6 @@ def _build_chunks() -> list[dict]:
         "section": "pricing",
     })
 
-    # Pricing — comparison (jab "difference" ya "compare" puchha jaye)
     chunks.append({
         "id"  : "pricing_comparison",
         "text": (
@@ -246,10 +91,9 @@ def _populate_collection() -> None:
     )
 
 
-_populate_collection()  # Module import hote hi run hoga
+_populate_collection() 
 
-
-# ── Main Retrieval Function ───────────────────────────────────────────────────
+# Main Retrieval Function
 def retrieve_context(query: str, n_results: int = 3) -> str:
     """
     User ki query ke liye ChromaDB mein semantic similarity search.
@@ -279,8 +123,6 @@ def retrieve_context(query: str, n_results: int = 3) -> str:
     documents = results.get("documents", [[]])[0]
     distances = results.get("distances", [[]])[0]
 
-    # Cosine distance: 0.0 = identical, 1.0 = completely different
-    # Threshold 0.75 mein badlav karo agar results off lag rahe hain
     SIMILARITY_THRESHOLD = 0.75
     relevant = [
         doc for doc, dist in zip(documents, distances)
