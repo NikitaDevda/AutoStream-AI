@@ -1,31 +1,9 @@
-"""
-database.py  —  SQLite Database Layer
-========================================
-users.json ki jagah ab SQLite use hoga.
-
-Tables:
-    users         → Login info (hashed password)
-    conversations → Chat history (user ki purani messages)
-    leads         → Captured leads (CRM replacement)
-
-SQLite kyun?
-  ✅ Zero server setup — sirf ek .db file
-  ✅ Production-ready for small/medium apps
-  ✅ LangGraph ka SQLite checkpointer bhi isi file pe kaam karta hai
-  ✅ Internship projects ke liye best choice
-
-Install:
-    sqlite3 Python ke saath built-in hai — koi install nahi chahiye!
-"""
-
 import sqlite3
 import os
 import time
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "autostream.db")
 
-
-# ── Connection helper ─────────────────────────────────────────────────────────
 def get_db() -> sqlite3.Connection:
     """
     SQLite connection kholo.
@@ -39,12 +17,12 @@ def get_db() -> sqlite3.Connection:
     """
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")  # Better concurrent write performance
-    conn.execute("PRAGMA foreign_keys=ON")   # FK constraints enforce karo
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA foreign_keys=ON")   
     return conn
 
 
-# ── Schema Initialization ─────────────────────────────────────────────────────
+# Schema Initialization 
 def init_db() -> None:
     """
     Saari tables create karo (agar pehle se nahi hain).
@@ -53,8 +31,6 @@ def init_db() -> None:
     conn = get_db()
     c    = conn.cursor()
 
-    # ── Users Table ────────────────────────────────────────────────────────
-    # users.json ka replacement
     c.execute("""
         CREATE TABLE IF NOT EXISTS users (
             user_id    TEXT PRIMARY KEY,
@@ -65,8 +41,6 @@ def init_db() -> None:
         )
     """)
 
-    # ── Conversations Table ────────────────────────────────────────────────
-    # ChatGPT jaisi history ke liye
     c.execute("""
         CREATE TABLE IF NOT EXISTS conversations (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,8 +54,6 @@ def init_db() -> None:
         )
     """)
 
-    # ── Leads Table ───────────────────────────────────────────────────────
-    # mock_lead_capture ka data yahan bhi save hoga
     c.execute("""
         CREATE TABLE IF NOT EXISTS leads (
             lead_id      TEXT PRIMARY KEY,
@@ -100,7 +72,7 @@ def init_db() -> None:
     print(f"✅ Database initialized: {DB_PATH}")
 
 
-# ── User CRUD ─────────────────────────────────────────────────────────────────
+# User CRUD 
 def create_user(user_id: str, username: str, email: str, hashed_password: str) -> None:
     """Naya user register karo."""
     conn = get_db()
@@ -142,7 +114,7 @@ def get_user_by_id(user_id: str) -> dict | None:
     return dict(row) if row else None
 
 
-# ── Conversation CRUD ─────────────────────────────────────────────────────────
+# Conversation CRUD 
 def save_message(user_id: str, role: str, content: str, intent: str = None) -> None:
     """
     Ek message conversation history mein save karo.
@@ -191,7 +163,7 @@ def clear_history(user_id: str) -> None:
     conn.close()
 
 
-# ── Lead CRUD ─────────────────────────────────────────────────────────────────
+# Lead CRUD 
 def save_lead(lead_id: str, user_id: str, name: str,
               email: str, platform: str, captured_at: str) -> None:
     """Lead ko SQLite mein save karo (leads.json ke saath parallel)."""
@@ -213,20 +185,6 @@ def get_all_leads() -> list[dict]:
     conn.close()
     return [dict(r) for r in rows]
 
-
-# def get_user_sessions(user_id):
-#     """Har user ke unique threads aur unka pehla message fetch karein."""
-#     conn = get_db()
-#     # Ye query har thread ka pehla user message nikaalti hai title ke liye
-#     rows = conn.execute("""
-#         SELECT thread_id, content as title 
-#         FROM conversations 
-#         WHERE user_id = ? AND role = 'user'
-#         GROUP BY thread_id 
-#         ORDER BY created_at DESC
-#     """, (user_id,)).fetchall()
-#     conn.close()
-#     return [dict(r) for r in rows]
 def get_user_sessions(user_id):
     conn = get_db()
     rows = conn.execute("""
